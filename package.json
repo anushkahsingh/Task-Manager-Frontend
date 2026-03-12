@@ -11,5 +11,11 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.22.3"
+  },
+  "devDependencies": {
+    "@rolldown/binding-darwin-arm64": "^1.0.0-rc.9",
+    "@vitejs/plugin-react": "^6.0.0",
+    "lightningcss-darwin-arm64": "^1.32.0",
+    "vite": "^8.0.0"
   }
 }
