@@ -240,7 +240,7 @@ export default function Dashboard() {
                       <span className="task-id">TM-{t._id.substring(0,4).toUpperCase()}</span>
                    </div>
                    <div className="avatar" style={{background: t.assignee ? 'var(--primary)' : '#dfe1e6'}}>
-                      {t.assignee ? t.assignee.email.substring(0,2).toUpperCase() : '?'}
+                      {t.assignee?.email ? t.assignee.email.substring(0,2).toUpperCase() : '?'}
                    </div>
                 </div>
               </div>
@@ -310,6 +310,61 @@ export default function Dashboard() {
     );
   };
 
+  const renderReports = () => {
+    const stats = {
+      todo: tasks.filter(t => t.status === 'todo').length,
+      inprogress: tasks.filter(t => t.status === 'in-progress').length,
+      done: tasks.filter(t => t.status === 'done').length,
+      total: tasks.length
+    };
+
+    const maxVal = Math.max(stats.todo, stats.inprogress, stats.done, 1);
+
+    return (
+      <div className="reports-container fade-in">
+        <div className="report-card">
+          <div className="report-title">Efficiency Overview</div>
+          <div style={{display: 'flex', gap: '40px', alignItems: 'center'}}>
+            <div>
+              <div className="stat-value">{stats.total}</div>
+              <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>Total Issues</div>
+            </div>
+            <div style={{flex: 1, height: '4px', background: '#f4f5f7', borderRadius: '4px', overflow: 'hidden', display: 'flex'}}>
+              <div style={{width: `${(stats.done/maxVal)*100}%`, background: 'var(--done-text)'}}></div>
+              <div style={{width: `${(stats.inprogress/maxVal)*100}%`, background: 'var(--primary)'}}></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="report-card" style={{gridColumn: '1 / -1'}}>
+          <div className="report-title">Workload Distribution</div>
+          <div className="chart-bar-container">
+            <div className="chart-bar" style={{height: `${(stats.todo/maxVal)*100}%`, background: 'var(--todo-text)'}}>
+              <div className="chart-label">TO DO ({stats.todo})</div>
+            </div>
+            <div className="chart-bar" style={{height: `${(stats.inprogress/maxVal)*100}%`, background: 'var(--primary)'}}>
+              <div className="chart-label">IN PROGRESS ({stats.inprogress})</div>
+            </div>
+            <div className="chart-bar" style={{height: `${(stats.done/maxVal)*100}%`, background: 'var(--done-text)'}}>
+              <div className="chart-label">DONE ({stats.done})</div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="report-card">
+           <div className="report-title">Team Presence</div>
+           <div style={{display: 'flex', gap: '12px', flexWrap: 'wrap'}}>
+              {currentTeam?.members?.map(u => (
+                <div key={u._id} className="avatar" title={u?.email} style={{width: '32px', height: '32px', background: 'var(--primary)', color: 'white'}}>
+                  {u?.email ? u.email.substring(0,2).toUpperCase() : '?'}
+                </div>
+              ))}
+           </div>
+        </div>
+      </div>
+    );
+  };
+
   const renderTeam = () => {
     return (
       <div className="reports-container fade-in">
@@ -326,12 +381,12 @@ export default function Dashboard() {
              <button className="jira-btn btn-blue" onClick={handleAddMember}>Add Member</button>
           </div>
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px'}}>
-             {currentTeam?.members.map(m => (
+             {currentTeam?.members?.map(m => (
                <div key={m._id} className="report-card" style={{display: 'flex', alignItems: 'center', gap: '12px', padding: '16px'}}>
-                  <div className="avatar" style={{background: 'var(--primary)', width: '40px', height: '40px'}}>{m.email.substring(0,2).toUpperCase()}</div>
+                  <div className="avatar" style={{background: 'var(--primary)', width: '40px', height: '40px'}}>{m?.email ? m.email.substring(0,2).toUpperCase() : '?'}</div>
                   <div>
-                    <div style={{fontWeight: 700, fontSize: '14px'}}>{m.email}</div>
-                    <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{m.role.toUpperCase()}</div>
+                    <div style={{fontWeight: 700, fontSize: '14px'}}>{m?.email || 'Unknown User'}</div>
+                    <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{m?.role ? m.role.toUpperCase() : 'USER'}</div>
                   </div>
                </div>
              ))}
@@ -426,7 +481,7 @@ export default function Dashboard() {
                   <option value="story">Stories</option>
                </select>
                <div className="avatar-group" style={{display: 'flex', marginLeft: 'auto'}}>
-                  {currentTeam?.members.slice(0, 4).map(m => <div key={m._id} className="avatar" title={m.email} style={{background: 'var(--primary)', border: '2px solid white', marginLeft: '-10px'}}>{m.email[0].toUpperCase()}</div>)}
+                  {currentTeam?.members?.slice(0, 4).map(m => <div key={m._id} className="avatar" title={m.email} style={{background: 'var(--primary)', border: '2px solid white', marginLeft: '-10px'}}>{m.email ? m.email[0].toUpperCase() : '?'}</div>)}
                </div>
             </div>
           )}
@@ -435,8 +490,8 @@ export default function Dashboard() {
         {loading ? (
           <div style={{padding: '100px', display: 'flex', justifyContent: 'center'}}><div className="jira-loader">Synchronizing workspace...</div></div>
         ) : (
-          <div style={{flex: 1, overflow: 'auto'}}>
-             {view === 'board' ? renderBoard() : view === 'backlog' ? renderBacklog() : view === 'team' ? renderTeam() : <div className="reports-container fade-in"><div className="report-card"><h3>Reports Dashboard</h3><p>Insight visualization active.</p></div></div>}
+          <div style={{flex: 1, overflow: 'auto', background: '#f4f5f7', paddingBottom: '40px'}}>
+             {view === 'board' ? renderBoard() : view === 'backlog' ? renderBacklog() : view === 'team' ? renderTeam() : renderReports()}
           </div>
         )}
       </main>
